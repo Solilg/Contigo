@@ -64,18 +64,29 @@
     var b=e.target.closest('.agregar'); if(!b)return;
     var p=porId[b.dataset.id];
     pedido[p.id]=p.pedido?1:(pedido[p.id]||0)+1;
-    guardar(); pintar(); abrir();
+    guardar(); pintar();
+    // en el celular no se abre el pedido (taparía la página): titila el carrito de la barra de arriba
+    if(esCelular.matches)titilar(); else abrir();
   });
 
   var caja=document.getElementById('carrito'), boton=document.getElementById('carrito-btn'), items=document.getElementById('carrito-lista');
-  function abrir(){caja.hidden=false;boton.setAttribute('aria-expanded','true')}
-  function cerrar(){caja.hidden=true;boton.setAttribute('aria-expanded','false')}
-  boton.addEventListener('click',function(){caja.hidden?abrir():cerrar()});
+  var carroNav=document.getElementById('carro-nav'), esCelular=window.matchMedia('(max-width:700px)');
+  function abrir(){
+    document.documentElement.style.setProperty('--alto-nav',document.querySelector('nav').offsetHeight+'px');
+    caja.hidden=false;boton.setAttribute('aria-expanded','true');carroNav.setAttribute('aria-expanded','true')}
+  function cerrar(){caja.hidden=true;boton.setAttribute('aria-expanded','false');carroNav.setAttribute('aria-expanded','false')}
+  function alternar(){caja.hidden?abrir():cerrar()}
+  function titilar(){carroNav.classList.remove('titila');void carroNav.offsetWidth;carroNav.classList.add('titila')}
+  carroNav.addEventListener('animationend',function(e){if(e.target===carroNav)carroNav.classList.remove('titila')});
+  boton.addEventListener('click',alternar);
+  carroNav.addEventListener('click',alternar);
   document.getElementById('carrito-cerrar').addEventListener('click',cerrar);
 
   function pintar(){
     var ids=Object.keys(pedido);
     document.getElementById('carrito-cuenta').textContent=total();
+    document.getElementById('carro-nav-cuenta').textContent=total();
+    carroNav.hidden=total()<1;
     if(total()>0)boton.hidden=false;
     acomodarAviso();
     items.innerHTML=ids.length?ids.map(function(id){
